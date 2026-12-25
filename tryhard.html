@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Tập Gym Hàng Tuần - Pro UI</title>
+    <style>
+        :root {
+            --bg-main: #090b0f;
+            --bg-card: #12151c;
+            --bg-card-hover: #181c26;
+            --accent: #ff5722;
+            --accent-2: #ff9800;
+            --accent-glow: rgba(255, 87, 34, 0.28);
+            --rest-color: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #222733;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top center, #161b26 0%, var(--bg-main) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 26px 20px;
+            text-align: center;
+            background: rgba(9, 11, 15, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ff7043, #ffb74d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 22px 20px;
+        }
+
+        .day-tabs {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .day-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 12px 6px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .day-btn span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 400;
+            margin-top: 4px;
+            opacity: 0.85;
+        }
+
+        .day-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, #ff5722, #e64a19);
+            border-color: #ff8a65;
+            color: #fff;
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .day-btn.rest.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #34d399;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+        }
+
+        .day-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .banner-info h2 {
+            font-size: 1.45rem;
+            margin-bottom: 4px;
+        }
+
+        .banner-info p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .progress-box {
+            min-width: 220px;
+            text-align: right;
+        }
+
+        .progress-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #232936;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .group-section {
+            margin-bottom: 30px;
+        }
+
+        .group-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .group-tag {
+            background: rgba(255, 87, 34, 0.14);
+            color: #ff8a65;
+            border: 1px solid rgba(255, 87, 34, 0.35);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .group-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+        }
+
+        .exercise-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .exercise-card:hover {
+            background: var(--bg-card-hover);
+            border-color: #374151;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .exercise-card.done {
+            opacity: 0.72;
+            border-color: var(--rest-color);
+        }
+
+        /* Visual Card Redesign */
+        .card-visual {
+            position: relative;
+            width: 100%;
+            height: 175px;
+            background: radial-gradient(circle at 50% 45%, #1e2433 0%, #0d1017 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        .card-visual svg {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .visual-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 2;
+            background: rgba(9, 11, 15, 0.8);
+            backdrop-filter: blur(4px);
+            color: #ffab91;
+            border: 1px solid rgba(255, 138, 101, 0.3);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+
+        .target-label {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            z-index: 2;
+            background: rgba(255, 87, 34, 0.16);
+            color: #ffccbc;
+            border: 1px solid rgba(255, 87, 34, 0.28);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 600;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .ex-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .ex-sets {
+            background: rgba(255, 87, 34, 0.16);
+            color: #ff8a65;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .ex-alt {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            background: #0e1117;
+            border-left: 3px solid var(--accent);
+            padding: 8px 10px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .card-actions {
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .check-btn, .ref-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0e1117;
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.86rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .ref-btn:hover {
+            border-color: var(--accent);
+            color: #ff8a65;
+        }
+
+        .check-btn:hover {
+            border-color: var(--rest-color);
+        }
+
+        .exercise-card.done .check-btn {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--rest-color);
+            color: #34d399;
+        }
+
+        .rest-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, #12151c 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            padding: 36px 24px;
+            text-align: center;
+        }
+
+        .rest-box h3 {
+            font-size: 1.55rem;
+            color: #34d399;
+            margin: 14px 0 8px;
+        }
+
+        .rest-box p {
+            color: var(--text-muted);
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Animations */
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -40; }
+        }
+
+        .muscle-glow {
+            animation: glowPulse 2.2s ease-in-out infinite;
+        }
+
+        .flow-line {
+            stroke-dasharray: 8 6;
+            animation: dashFlow 1.4s linear infinite;
+        }
+
+        @media (max-width: 768px) {
+            .day-tabs { grid-template-columns: repeat(4, 1fr); }
+            .day-banner { flex-direction: column; align-items: flex-start; }
+            .progress-box { width: 100%; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Workout Schedule</h1>
+        <p>Sơ đồ giải phẫu cơ bắp phát sáng (Neon Anatomy) • Hoạt động 100% offline không bao giờ lỗi ảnh</p>
+    </header>
+
+    <div class="container">
+        <div class="day-tabs" id="dayTabs"></div>
+        <div id="workoutContent"></div>
+    </div>
+
+    <script>
+        const DEFS = `
+            <defs>
+                <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff9800"/>
+                    <stop offset="100%" stop-color="#ff3d00"/>
+                </linearGradient>
+                <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#2a3242"/>
+                    <stop offset="100%" stop-color="#191f2a"/>
+                </linearGradient>
+                <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                    <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+        `;
+
+        // Hình minh họa giải phẫu cơ bắp sắc nét phong cách fitness app
+        const SVG_ART = {
+            chest: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <!-- Đầu & Cổ -->
+                    <circle cx="160" cy="28" r="14" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <rect x="152" y="40" width="16" height="12" rx="4" fill="#1f2633"/>
+                    <!-- Khung thân trên -->
+                    <path d="M114 58 Q160 46 206 58 L216 92 L194 102 L188 156 L132 156 L126 102 L104 92 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cánh tay -->
+                    <path d="M114 58 L92 108 L104 114 L124 76" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <path d="M206 58 L228 108 L216 114 L196 76" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Vùng cơ Ngực (Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <path d="M158 64 L126 62 Q120 82 132 94 Q146 98 158 92 Z" fill="url(#muscleGrad)"/>
+                        <path d="M162 64 L194 62 Q200 82 188 94 Q174 98 162 92 Z" fill="url(#muscleGrad)"/>
+                    </g>
+                    <!-- Thanh tạ nhẹ bên dưới -->
+                    <g opacity="0.5">
+                        <line x1="80" y1="142" x2="240" y2="142" stroke="#ff8a65" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="88" y="132" width="10" height="20" rx="3" fill="#ff5722"/>
+                        <rect x="222" y="132" width="10" height="20" rx="3" fill="#ff5722"/>
+                    </g>
+                </svg>
+            `,
+            shoulder: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <circle cx="160" cy="28" r="14" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <rect x="152" y="40" width="16" height="12" rx="4" fill="#1f2633"/>
+                    <path d="M116 58 Q160 46 204 58 L192 154 L128 154 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Tay dang sang ngang -->
+                    <path d="M116 58 L62 72 L66 86 L120 78" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <path d="M204 58 L258 72 L254 86 L200 78" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cơ Vai (Deltoids Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <path d="M118 54 Q96 58 98 80 Q114 82 126 70 Z" fill="url(#muscleGrad)"/>
+                        <path d="M202 54 Q224 58 222 80 Q206 82 194 70 Z" fill="url(#muscleGrad)"/>
+                    </g>
+                    <!-- Mũi tên quỹ đạo nâng vai -->
+                    <path d="M62 110 Q72 86 68 76" fill="none" stroke="#ffab40" stroke-width="2" class="flow-line"/>
+                    <path d="M258 110 Q248 86 252 76" fill="none" stroke="#ffab40" stroke-width="2" class="flow-line"/>
+                </svg>
+            `,
+            triceps: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <!-- Thân nghiêng nhìn từ phía sau -->
+                    <circle cx="160" cy="28" r="14" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <path d="M118 56 Q160 44 202 56 L190 154 L130 154 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cánh tay sau -->
+                    <path d="M118 56 L92 104 L106 112 L126 74" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <path d="M202 56 L228 104 L214 112 L194 74" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cơ Tay Sau (Triceps Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <path d="M114 66 Q98 78 96 98 Q110 98 122 80 Z" fill="url(#muscleGrad)"/>
+                        <path d="M206 66 Q222 78 224 98 Q210 98 198 80 Z" fill="url(#muscleGrad)"/>
+                    </g>
+                    <!-- Đường cáp tượng trưng -->
+                    <line x1="160" y1="8" x2="160" y2="54" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/>
+                </svg>
+            `,
+            back: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <!-- Dáng lưng chữ V -->
+                    <circle cx="160" cy="26" r="14" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <path d="M108 54 Q160 42 212 54 L196 154 L124 154 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cánh tay -->
+                    <path d="M108 54 L88 108 L102 114 L122 72" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <path d="M212 54 L232 108 L218 114 L198 72" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cơ Lưng Xô (Lats & Upper Back Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <path d="M156 58 L122 64 Q118 96 138 118 L156 112 Z" fill="url(#muscleGrad)"/>
+                        <path d="M164 58 L198 64 Q202 96 182 118 L164 112 Z" fill="url(#muscleGrad)"/>
+                        <path d="M144 48 L160 66 L176 48 Q160 42 144 48 Z" fill="url(#muscleGrad)"/>
+                    </g>
+                    <!-- Trục cột sống -->
+                    <line x1="160" y1="54" x2="160" y2="144" stroke="#0f172a" stroke-width="2" stroke-dasharray="6 4"/>
+                </svg>
+            `,
+            biceps: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <!-- Thân & Tay đang gồng Biceps -->
+                    <circle cx="144" cy="30" r="14" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <path d="M110 56 Q144 46 178 56 L172 154 L116 154 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Cánh tay gập góc 90 độ -->
+                    <path d="M174 62 L214 68 L226 36 L240 40 L226 84 L170 84 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- Quả tạ đơn -->
+                    <rect x="220" y="24" width="26" height="10" rx="3" fill="#ff5722"/>
+                    <rect x="218" y="20" width="8" height="18" rx="2" fill="#ffb74d"/>
+                    <rect x="240" y="20" width="8" height="18" rx="2" fill="#ffb74d"/>
+                    <!-- Cơ Tay Trước (Biceps Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <ellipse cx="195" cy="67" rx="18" ry="11" fill="url(#muscleGrad)"/>
+                    </g>
+                    <path d="M242 96 Q256 68 248 48" fill="none" stroke="#ffab40" stroke-width="2" class="flow-line"/>
+                </svg>
+            `,
+            core: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    ${DEFS}
+                    <circle cx="160" cy="24" r="13" fill="url(#bodyGrad)" stroke="#3f4c63" stroke-width="1.5"/>
+                    <path d="M116 48 Q160 38 204 48 L194 156 L126 156 Z" fill="url(#bodyGrad)" stroke="#3b465c" stroke-width="1.5"/>
+                    <!-- 6 Múi Cơ Bụng (Abs Highlight) -->
+                    <g filter="url(#neonGlow)" class="muscle-glow">
+                        <rect x="142" y="76" width="16" height="16" rx="4" fill="url(#muscleGrad)"/>
+                        <rect x="162" y="76" width="16" height="16" rx="4" fill="url(#muscleGrad)"/>
+                        <rect x="142" y="96" width="16" height="16" rx="4" fill="url(#muscleGrad)"/>
+                        <rect x="162" y="96" width="16" height="16" rx="4" fill="url(#muscleGrad)"/>
+                        <rect x="144" y="116" width="14" height="18" rx="4" fill="url(#muscleGrad)"/>
+                        <rect x="162" y="116" width="14" height="18" rx="4" fill="url(#muscleGrad)"/>
+                        <!-- Cơ liên sườn (Obliques) -->
+                        <path d="M126 84 Q134 112 138 134" fill="none" stroke="#ff9800" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+                        <path d="M194 84 Q186 112 182 134" fill="none" stroke="#ff9800" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+                    </g>
+                </svg>
+            `,
+            cardio: `
+                <svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#34d399"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="160" cy="88" r="56" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.25)" stroke-width="2"/>
+                    <polyline points="20,90 88,90 116,42 150,136 184,54 212,90 300,90" fill="none" stroke="url(#greenGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="muscle-glow"/>
+                    <circle cx="160" cy="88" r="42" fill="none" stroke="rgba(52,211,153,0.2)" stroke-width="1.5" stroke-dasharray="6 6"/>
+                </svg>
+            `
+        };
+
+        const BADGE_LABEL = {
+            chest: "NGỰC",
+            shoulder: "VAI",
+            triceps: "TAY SAU",
+            back: "LƯNG XÔ",
+            biceps: "TAY TRƯỚC",
+            core: "BỤNG / CORE",
+            cardio: "CARDIO"
+        };
+
+        const TARGET_LABEL = {
+            chest: "Pectorals",
+            shoulder: "Deltoids",
+            triceps: "Triceps",
+            back: "Lats & Traps",
+            biceps: "Biceps",
+            core: "Abs & Obliques",
+            cardio: "Heart & Stamina"
+        };
+
+        const schedule = [
+            {
+                id: "t2",
+                day: "Thứ 2",
+                short: "Ngực • Vai • Tay sau",
+                title: "Thứ 2: Ngực, Vai trước/giữa, Tay sau",
+                isRest: false,
+                groups: [
+                    {
+                        name: "Ngực",
+                        key: "chest",
+                        exercises: [
+                            { name: "Incline dumbbell fly", sets: "3x15", alt: "Hoặc: Decline push-up (3x15)" },
+                            { name: "Dumbbell bench press", sets: "3x15" },
+                            { name: "Push ups", sets: "3x10", alt: "Hoặc: Incline push up (5x10)" },
+                            { name: "Diamond Push up", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        name: "Vai",
+                        key: "shoulder",
+                        exercises: [
+                            { name: "Dumbbell front raise", sets: "3x15", alt: "Hoặc: Dumbbell shoulder press (3x15)" },
+                            { name: "Dumbbell lateral raise", sets: "3x15" },
+                            { name: "Dumbbell reverse fly", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Tay sau",
+                        key: "triceps",
+                        exercises: [
+                            { name: "Dips", sets: "3x10" },
+                            { name: "Cable rope pushdown", sets: "5x15" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "t3",
+                day: "Thứ 3",
+                short: "Lưng • Vai sau • Bụng",
+                title: "Thứ 3: Lưng xô, Vai sau, Tay trước, Bụng",
+                isRest: false,
+                groups: [
+                    {
+                        name: "Lưng xô",
+                        key: "back",
+                        exercises: [
+                            { name: "Upper lats", sets: "3x15" },
+                            { name: "Lat Pulldown", sets: "3x15" },
+                            { name: "Upper back", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Vai sau",
+                        key: "shoulder",
+                        exercises: [
+                            { name: "Chống đẩy hẹp (tay kiểu plank)", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Tay trước",
+                        key: "biceps",
+                        exercises: [
+                            { name: "Cuốn tạ đơn", sets: "3x15" },
+                            { name: "Cuốn búa", sets: "3x15" },
+                            { name: "Cuốn ngược tay", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Bụng",
+                        key: "core",
+                        exercises: [
+                            { name: "Plank đứng tay", sets: "3x30s" },
+                            { name: "Gập bụng bằng chân", sets: "3x15" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "t4",
+                day: "Thứ 4",
+                short: "Nghỉ • Cardio",
+                title: "Thứ 4: Nghỉ & Cardio",
+                isRest: true,
+                desc: "Ngày phục hồi cơ bắp. Bạn có thể tập Cardio nhẹ nhàng, giãn cơ và bổ sung đầy đủ nước, dinh dưỡng."
+            },
+            {
+                id: "t5",
+                day: "Thứ 5",
+                short: "Ngực • Tay sau",
+                title: "Thứ 5: Ngực, Tay sau",
+                isRest: false,
+                groups: [
+                    {
+                        name: "Ngực",
+                        key: "chest",
+                        exercises: [
+                            { name: "Incline dumbbell fly", sets: "3x15", alt: "Hoặc: Decline push-up (3x15)" },
+                            { name: "Dumbbell bench press", sets: "3x15" },
+                            { name: "Push ups", sets: "3x10", alt: "Hoặc: Incline push up (5x10)" },
+                            { name: "Diamond Push up", sets: "3x10" }
+                        ]
+                    },
+                    {
+                        name: "Tay sau",
+                        key: "triceps",
+                        exercises: [
+                            { name: "Dips", sets: "3x10", alt: "Hoặc: Push up (4x10)" },
+                            { name: "Cable rope pushdown", sets: "5x15" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "t6",
+                day: "Thứ 6",
+                short: "Lưng • Tay trước",
+                title: "Thứ 6: Lưng, Tay trước",
+                isRest: false,
+                groups: [
+                    {
+                        name: "Lưng",
+                        key: "back",
+                        exercises: [
+                            { name: "Cơ thang: Nhún vai tạ đơn / dây kháng lực", sets: "3x15" },
+                            { name: "Upper lats", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Tay trước",
+                        key: "biceps",
+                        exercises: [
+                            { name: "Cuốn tay", sets: "3x15" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "t7",
+                day: "Thứ 7",
+                short: "Vai • Core",
+                title: "Thứ 7: Vai, Core",
+                isRest: false,
+                groups: [
+                    {
+                        name: "Vai",
+                        key: "shoulder",
+                        exercises: [
+                            { name: "Dumbbell front raise", sets: "3x15", alt: "Hoặc: Dumbbell shoulder press (3x15)" },
+                            { name: "Dumbbell lateral raise", sets: "3x15" },
+                            { name: "Dumbbell reverse fly", sets: "3x15" },
+                            { name: "Chống đẩy hẹp (tay kiểu plank)", sets: "3x15" }
+                        ]
+                    },
+                    {
+                        name: "Bụng",
+                        key: "core",
+                        exercises: [
+                            { name: "Plank", sets: "5x30s" },
+                            { name: "Gập bụng", sets: "3x15" },
+                            { name: "Gập bụng chéo", sets: "3x15", alt: "Hoặc: Cần tạ chéo bụng (3x15)" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "cn",
+                day: "Chủ Nhật",
+                short: "Cardio • Thể thao",
+                title: "Chủ Nhật: Nghỉ, Cardio, Chạy bộ, Thể thao",
+                isRest: true,
+                desc: "Thư giãn cuối tuần, chạy bộ ngoài trời hoặc chơi môn thể thao bạn yêu thích để giữ thể lực và tinh thần thoải mái."
+            }
+        ];
+
+        let currentDayIndex = 0;
+        let completed = JSON.parse(localStorage.getItem("workout_progress_v3") || "{}");
+
+        const dayTabsEl = document.getElementById("dayTabs");
+        const contentEl = document.getElementById("workoutContent");
+
+        function saveProgress() {
+            localStorage.setItem("workout_progress_v3", JSON.stringify(completed));
+        }
+
+        function socialSearchUrl(query) {
+            return "https://www.tiktok.com/search?q=" + encodeURIComponent(query + " workout form");
+        }
+
+        function renderTabs() {
+            dayTabsEl.innerHTML = "";
+            schedule.forEach((d, idx) => {
+                const btn = document.createElement("button");
+                btn.className = `day-btn ${d.isRest ? "rest" : ""} ${idx === currentDayIndex ? "active" : ""}`;
+                btn.innerHTML = `${d.day}<span>${d.short}</span>`;
+                btn.onclick = () => {
+                    currentDayIndex = idx;
+                    renderTabs();
+                    renderDay();
+                };
+                dayTabsEl.appendChild(btn);
+            });
+        }
+
+        function toggleExercise(key) {
+            completed[key] = !completed[key];
+            saveProgress();
+            renderDay();
+        }
+
+        function renderDay() {
+            const d = schedule[currentDayIndex];
+
+            if (d.isRest) {
+                contentEl.innerHTML = `
+                    <div class="day-banner">
+                        <div class="banner-info">
+                            <h2>${d.title}</h2>
+                            <p>Ngày phục hồi & vận động nhẹ</p>
+                        </div>
+                    </div>
+                    <div class="rest-box">
+                        <div style="max-width:340px;margin:0 auto;">${SVG_ART.cardio}</div>
+                        <h3>${d.short}</h3>
+                        <p>${d.desc}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let totalEx = 0;
+            let doneEx = 0;
+            d.groups.forEach((g, gi) => {
+                g.exercises.forEach((_, ei) => {
+                    totalEx++;
+                    if (completed[`${d.id}-${gi}-${ei}`]) doneEx++;
+                });
+            });
+
+            const pct = totalEx ? Math.round((doneEx / totalEx) * 100) : 0;
+
+            let html = `
+                <div class="day-banner">
+                    <div class="banner-info">
+                        <h2>${d.title}</h2>
+                        <p>${d.groups.length} nhóm cơ • ${totalEx} bài tập</p>
+                    </div>
+                    <div class="progress-box">
+                        <div class="progress-label">Hoàn thành: <strong>${doneEx}/${totalEx}</strong> (${pct}%)</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            d.groups.forEach((g, gi) => {
+                html += `
+                    <div class="group-section">
+                        <div class="group-header">
+                            <span class="group-tag">${BADGE_LABEL[g.key] || "GYM"}</span>
+                            <h3>${g.name}</h3>
+                        </div>
+                        <div class="exercise-grid">
+                `;
+
+                g.exercises.forEach((ex, ei) => {
+                    const key = `${d.id}-${gi}-${ei}`;
+                    const isDone = !!completed[key];
+                    html += `
+                        <div class="exercise-card ${isDone ? "done" : ""}">
+                            <div class="card-visual">
+                                <span class="visual-badge">${BADGE_LABEL[g.key] || "GYM"}</span>
+                                ${SVG_ART[g.key] || SVG_ART.chest}
+                                <span class="target-label">${TARGET_LABEL[g.key] || "Muscle"}</span>
+                            </div>
+                            <div class="card-top">
+                                <div class="ex-name">${ex.name}</div>
+                                <div class="ex-sets">${ex.sets}</div>
+                            </div>
+                            ${ex.alt ? `<div class="ex-alt">${ex.alt}</div>` : ""}
+                            <div class="card-actions">
+                                <button class="check-btn" onclick="toggleExercise('${key}')">
+                                    ${isDone ? "✓ Đã hoàn thành" : "Đánh dấu hoàn thành"}
+                                </button>
+                                <a class="ref-btn" href="${socialSearchUrl(ex.name)}" target="_blank" rel="noopener noreferrer">
+                                    TikTok
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            contentEl.innerHTML = html;
+        }
+
+        renderTabs();
+        renderDay();
+    </script>
+</body>
+</html>
